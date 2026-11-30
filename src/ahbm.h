@@ -4,6 +4,7 @@
 #include <utility>
 #include <queue>
 #include "common_types.h"
+#include "state.h"
 
 namespace Teakra {
 
@@ -62,6 +63,30 @@ public:
     void Write32(u16 channel, u32 address, u32 value);
 
     u16 GetChannelForDma(u16 dma_channel) const;
+
+    void Serialize(StateWriter& w) const {
+        w.Write(busy_flag);
+        for (const Channel& c : channels) {
+            w.Write(c.unit_size);
+            w.Write(c.burst_size);
+            w.Write(c.direction);
+            w.Write(c.dma_channel);
+            w.Write(c.burst_queue);
+            w.Write(c.write_burst_start);
+        }
+    }
+
+    void Deserialize(StateReader& r) {
+        r.Read(busy_flag);
+        for (Channel& c : channels) {
+            r.Read(c.unit_size);
+            r.Read(c.burst_size);
+            r.Read(c.direction);
+            r.Read(c.dma_channel);
+            r.Read(c.burst_queue);
+            r.Read(c.write_burst_start);
+        }
+    }
 
     void SetExternalMemoryCallback(
            std::function<u8 (u32)> read8 , std::function<void(u32, u8 )> write8 ,

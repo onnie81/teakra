@@ -3,6 +3,7 @@
 #include <functional>
 #include <utility>
 #include "common_types.h"
+#include "state.h"
 
 namespace Teakra {
 
@@ -163,6 +164,18 @@ public:
 
     void SetInterruptHandler(std::function<void()> handler) {
         interrupt_handler = std::move(handler);
+    }
+
+    void Serialize(StateWriter& w) const {
+        w.Write(enable_channel);
+        w.Write(active_channel);
+        w.Write(channels);
+    }
+
+    void Deserialize(StateReader& r) {
+        r.Read(enable_channel);
+        r.Read(active_channel);
+        r.Read(channels);
     }
 
 private:

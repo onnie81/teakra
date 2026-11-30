@@ -6,6 +6,7 @@
 #include <limits>
 #include "common_types.h"
 #include "cycles.h"
+#include "state.h"
 
 namespace Teakra {
 
@@ -72,6 +73,22 @@ public:
         }
         signalled = false;
         countdown.fill(-1);
+    }
+
+    void Serialize(StateWriter& w) const {
+        for (const auto& p : pending) {
+            w.Write(p);
+        }
+        w.Write(signalled);
+        w.Write(countdown);
+    }
+
+    void Deserialize(StateReader& r) {
+        for (auto& p : pending) {
+            r.Read(p);
+        }
+        r.Read(signalled);
+        r.Read(countdown);
     }
 
 private:

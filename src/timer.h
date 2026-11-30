@@ -3,6 +3,7 @@
 #include <functional>
 #include <utility>
 #include "common_types.h"
+#include "state.h"
 
 namespace Teakra {
 
@@ -34,6 +35,30 @@ public:
     u32 counter = 0;
     u16 counter_high = 0;
     u16 counter_low = 0;
+
+    void Serialize(StateWriter& w) const {
+        w.Write(update_mmio);
+        w.Write(pause);
+        w.Write(count_mode);
+        w.Write(scale);
+        w.Write(start_high);
+        w.Write(start_low);
+        w.Write(counter);
+        w.Write(counter_high);
+        w.Write(counter_low);
+    }
+
+    void Deserialize(StateReader& r) {
+        r.Read(update_mmio);
+        r.Read(pause);
+        r.Read(count_mode);
+        r.Read(scale);
+        r.Read(start_high);
+        r.Read(start_low);
+        r.Read(counter);
+        r.Read(counter_high);
+        r.Read(counter_low);
+    }
 
     void SetInterruptHandler(std::function<void(u64)> handler) {
         interrupt_handler = std::move(handler);

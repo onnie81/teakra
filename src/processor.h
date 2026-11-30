@@ -3,6 +3,7 @@
 #include <memory>
 #include "common_types.h"
 #include "core_timing.h"
+#include "state.h"
 
 namespace Teakra {
 
@@ -22,6 +23,9 @@ public:
     const RegisterState& GetRegisterState() const;
 
     static bool IsJitSupported();
+
+    void Serialize(StateWriter& w) const;
+    void Deserialize(StateReader& r);
 
 private:
     struct Impl;

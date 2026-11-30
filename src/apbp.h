@@ -3,6 +3,7 @@
 #include <functional>
 #include <memory>
 #include "common_types.h"
+#include "state.h"
 
 namespace Teakra {
 class Apbp {
@@ -28,6 +29,9 @@ public:
     void SetSemaphoreHandler(std::function<void()> handler);
 
     bool IsSemaphoreSignaled() const;
+
+    void Serialize(StateWriter& w) const;
+    void Deserialize(StateReader& r);
 
 private:
     class Impl;

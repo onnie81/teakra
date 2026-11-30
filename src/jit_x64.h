@@ -217,6 +217,37 @@ public:
         cycles_remaining = 0;
     }
 
+    // The same layout as the interpreter's. The registers go through the RegisterState.
+    void Serialize(StateWriter& w) const {
+        requests.Serialize(w);
+        w.Write(vinterrupt_context_switch);
+        w.Write(vinterrupt_address);
+        w.Write(-std::min<s64>(cycles_remaining, 0));
+    }
+
+    void Deserialize(StateReader& r) {
+        requests.Deserialize(r);
+        r.Read(vinterrupt_context_switch);
+        r.Read(vinterrupt_address);
+        s64 overrun = 0;
+        r.Read(overrun);
+        cycles_remaining = -overrun;
+        pending_ticks = 0;
+        // The program memory may be another one, and the loops running are not known.
+        bkrep_end_locations.clear();
+        rep_end_locations.clear();
+        ClearCache();
+        program_write_counter = mem.GetProgramWriteCounter();
+        if (state.rep) {
+            rep_end_locations.insert(state.pc);
+        }
+        if (state.lp) {
+            for (u16 i = 0; i < state.bcn; ++i) {
+                bkrep_end_locations.insert(state.bkrep_stack[i].end);
+            }
+        }
+    }
+
     void Run(u64 cycles) {
         if (state_dirty) {
             LoadJitRegisters(regs, state);

@@ -3,6 +3,7 @@
 #include <memory>
 #include "common_types.h"
 #include "icu.h"
+#include "state.h"
 
 namespace Teakra {
 
@@ -20,6 +21,10 @@ public:
     ~MMIORegion();
     u16 Read(u16 addr); // not const because it can be a FIFO register
     void Write(u16 addr, u16 value);
+
+    // The registers with no state elsewhere
+    void Serialize(StateWriter& w) const;
+    void Deserialize(StateReader& r);
 
 private:
     class Impl;

@@ -6,6 +6,7 @@
 #include <utility>
 #include <queue>
 #include "common_types.h"
+#include "state.h"
 
 namespace Teakra {
 
@@ -71,6 +72,26 @@ public:
     void Tick(u64 ticks);
     u64 GetMaxSkip() const;
     void Skip(u64 ticks);
+
+    void Serialize(StateWriter& w) const {
+        w.Write(transmit_clock_config);
+        w.Write(transmit_period);
+        w.Write(transmit_timer);
+        w.Write(transmit_enable);
+        w.Write(transmit_empty);
+        w.Write(transmit_full);
+        w.Write(transmit_queue);
+    }
+
+    void Deserialize(StateReader& r) {
+        r.Read(transmit_clock_config);
+        r.Read(transmit_period);
+        r.Read(transmit_timer);
+        r.Read(transmit_enable);
+        r.Read(transmit_empty);
+        r.Read(transmit_full);
+        r.Read(transmit_queue);
+    }
 
     void SetAudioCallback(std::function<void(std::array<std::int16_t, 2>)> callback) {
         audio_callback = std::move(callback);

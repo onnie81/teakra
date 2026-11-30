@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <vector>
 
 namespace Teakra {
 struct RegisterState;
@@ -38,6 +39,10 @@ public:
     static bool IsJitSupported();
 
     void Reset();
+
+    // Everything but the DSP memory
+    std::vector<std::uint8_t> SaveState() const;
+    bool LoadState(const std::vector<std::uint8_t>& state);
 
     uint8_t* GetDspMemory();
     const uint8_t* GetDspMemory() const;

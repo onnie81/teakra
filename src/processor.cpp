@@ -94,6 +94,28 @@ const Teakra::RegisterState& Processor::GetRegisterState() const {
     return impl->regs;
 }
 
+void Processor::Serialize(StateWriter& w) const {
+    w.Write(GetRegisterState());
+#ifdef TEAKRA_ENABLE_JIT
+    if (impl->jit) {
+        impl->jit->Serialize(w);
+        return;
+    }
+#endif
+    impl->interpreter.Serialize(w);
+}
+
+void Processor::Deserialize(StateReader& r) {
+    r.Read(GetRegisterState());
+#ifdef TEAKRA_ENABLE_JIT
+    if (impl->jit) {
+        impl->jit->Deserialize(r);
+        return;
+    }
+#endif
+    impl->interpreter.Deserialize(r);
+}
+
 bool Processor::IsJitSupported() {
 #if defined(TEAKRA_ENABLE_JIT) && defined(TEAKRA_JIT_A64)
 #if defined(__APPLE__) && TARGET_OS_IPHONE

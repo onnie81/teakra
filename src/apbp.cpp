@@ -46,6 +46,20 @@ public:
 
     std::function<void()> handler;
 
+    void Serialize(StateWriter& w) const {
+        std::lock_guard lock(mutex);
+        w.Write(ready);
+        w.Write(data);
+        w.Write(disable_interrupt);
+    }
+
+    void Deserialize(StateReader& r) {
+        std::lock_guard lock(mutex);
+        r.Read(ready);
+        r.Read(data);
+        r.Read(disable_interrupt);
+    }
+
 private:
     bool ready = false;
     u16 data = 0;
@@ -72,6 +86,26 @@ public:
 };
 
 Apbp::Apbp() : impl(new Impl) {}
+
+void Apbp::Serialize(StateWriter& w) const {
+    for (const auto& c : impl->data_channels) {
+        c.Serialize(w);
+    }
+    std::lock_guard lock(impl->semaphore_mutex);
+    w.Write(impl->semaphore);
+    w.Write(impl->semaphore_mask);
+    w.Write(impl->semaphore_master_signal);
+}
+
+void Apbp::Deserialize(StateReader& r) {
+    for (auto& c : impl->data_channels) {
+        c.Deserialize(r);
+    }
+    std::lock_guard lock(impl->semaphore_mutex);
+    r.Read(impl->semaphore);
+    r.Read(impl->semaphore_mask);
+    r.Read(impl->semaphore_master_signal);
+}
 Apbp::~Apbp() = default;
 
 void Apbp::Reset() {

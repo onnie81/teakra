@@ -4,6 +4,7 @@
 #include <utility>
 #include "common_types.h"
 #include "crash.h"
+#include "state.h"
 
 namespace Teakra {
 
@@ -22,6 +23,26 @@ public:
 
     void Reset() {
         *this = MemoryInterfaceUnit();
+    }
+
+    void Serialize(StateWriter& w) const {
+        w.Write(x_page);
+        w.Write(y_page);
+        w.Write(z_page);
+        w.Write(x_size);
+        w.Write(y_size);
+        w.Write(page_mode);
+        w.Write(mmio_base);
+    }
+
+    void Deserialize(StateReader& r) {
+        r.Read(x_page);
+        r.Read(y_page);
+        r.Read(z_page);
+        r.Read(x_size);
+        r.Read(y_size);
+        r.Read(page_mode);
+        r.Read(mmio_base);
     }
 
     bool InMMIO(u16 addr) const {

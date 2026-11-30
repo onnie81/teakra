@@ -87,6 +87,53 @@ void Teakra::Reset() {
     impl->Reset();
 }
 
+namespace {
+constexpr u32 StateMagic = 0x5453544B; // "KTST"
+constexpr u32 StateVersion = 1;
+} // namespace
+
+std::vector<std::uint8_t> Teakra::SaveState() const {
+    StateWriter w;
+    w.Write(StateMagic);
+    w.Write(StateVersion);
+    impl->timer[0].Serialize(w);
+    impl->timer[1].Serialize(w);
+    impl->btdmp[0].Serialize(w);
+    impl->btdmp[1].Serialize(w);
+    impl->miu.Serialize(w);
+    impl->icu.Serialize(w);
+    impl->apbp_from_cpu.Serialize(w);
+    impl->apbp_from_dsp.Serialize(w);
+    impl->ahbm.Serialize(w);
+    impl->dma.Serialize(w);
+    impl->mmio.Serialize(w);
+    impl->processor.Serialize(w);
+    return std::move(w.data);
+}
+
+bool Teakra::LoadState(const std::vector<std::uint8_t>& state) {
+    StateReader r(state.data(), state.size());
+    u32 magic = 0, version = 0;
+    r.Read(magic);
+    r.Read(version);
+    if (!r.ok || magic != StateMagic || version != StateVersion) {
+        return false;
+    }
+    impl->timer[0].Deserialize(r);
+    impl->timer[1].Deserialize(r);
+    impl->btdmp[0].Deserialize(r);
+    impl->btdmp[1].Deserialize(r);
+    impl->miu.Deserialize(r);
+    impl->icu.Deserialize(r);
+    impl->apbp_from_cpu.Deserialize(r);
+    impl->apbp_from_dsp.Deserialize(r);
+    impl->ahbm.Deserialize(r);
+    impl->dma.Deserialize(r);
+    impl->mmio.Deserialize(r);
+    impl->processor.Deserialize(r);
+    return r.ok;
+}
+
 uint8_t* Teakra::GetDspMemory() {
     return impl->shared_memory.raw;
 }

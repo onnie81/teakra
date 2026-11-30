@@ -145,6 +145,21 @@ public:
         requests.Reset();
     }
 
+    // The same layout as the JIT's
+    void Serialize(StateWriter& w) const {
+        requests.Serialize(w);
+        w.Write(vinterrupt_context_switch);
+        w.Write(vinterrupt_address);
+        w.Write(overrun);
+    }
+
+    void Deserialize(StateReader& r) {
+        requests.Deserialize(r);
+        r.Read(vinterrupt_context_switch);
+        r.Read(vinterrupt_address);
+        r.Read(overrun);
+    }
+
     // Executes one instruction without interrupts or timing. Returns its cycles, not counting MMIO
     // accesses, which MemoryInterface counts.
     u32 Step() {

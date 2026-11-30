@@ -6,6 +6,7 @@
 #include <mutex>
 #include <utility>
 #include "common_types.h"
+#include "state.h"
 
 namespace Teakra {
 
@@ -68,6 +69,34 @@ public:
 
     u32 GetVector(u32 irq) const {
         return vector_low[irq] | ((u32)vector_high[irq] << 16);
+    }
+
+    void Serialize(StateWriter& w) const {
+        std::lock_guard lock(mutex);
+        w.Write(static_cast<u16>(request.to_ulong()));
+        for (const auto& e : enabled) {
+            w.Write(static_cast<u16>(e.to_ulong()));
+        }
+        w.Write(static_cast<u16>(vectored_enabled.to_ulong()));
+        w.Write(vector_low);
+        w.Write(vector_high);
+        w.Write(vector_context_switch);
+    }
+
+    void Deserialize(StateReader& r) {
+        std::lock_guard lock(mutex);
+        u16 bits = 0;
+        r.Read(bits);
+        request = IrqBits(bits);
+        for (auto& e : enabled) {
+            r.Read(bits);
+            e = IrqBits(bits);
+        }
+        r.Read(bits);
+        vectored_enabled = IrqBits(bits);
+        r.Read(vector_low);
+        r.Read(vector_high);
+        r.Read(vector_context_switch);
     }
 
     void SetInterruptHandler(std::function<void(u32, s32)> interrupt,
