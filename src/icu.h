@@ -76,8 +76,8 @@ public:
         on_vectored_interrupt = std::move(vectored_interrupt);
     }
 
-    std::array<u16, 16> vector_low, vector_high;
-    std::array<u16, 16> vector_context_switch;
+    std::array<u16, 16> vector_low{}, vector_high{};
+    std::array<u16, 16> vector_context_switch{};
 
 private:
     std::function<void(u32, s32)> on_interrupt;
