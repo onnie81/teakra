@@ -7,7 +7,11 @@
 #include "crash.h"
 #include "bit_field.h"
 #include "common_types.h"
+#if defined(__aarch64__) || defined(_M_ARM64)
+#include "xbyak_a64.h"
+#else
 #include <xbyak/xbyak.h>
+#endif
 
 namespace Teakra {
 

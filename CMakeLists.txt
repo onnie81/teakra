@@ -18,12 +18,20 @@ option(TEAKRA_BUILD_TOOLS "Build tools" ${MASTER_PROJECT})
 cmake_dependent_option(TEAKRA_BUILD_UNIT_TESTS "Build unit tests" "${MASTER_PROJECT}" "BUILD_TESTING" OFF)
 option(TEAKRA_RUN_TESTS "Run Teakra accuracy tests" OFF)
 
-if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|x64)$")
+# A parent project that knows the target architecture better can set TEAKRA_JIT_ARCH.
+if (NOT TEAKRA_JIT_ARCH)
+    if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|x64)$")
+        set(TEAKRA_JIT_ARCH x64)
+    elseif (CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+        set(TEAKRA_JIT_ARCH arm64)
+    endif()
+endif()
+if (TEAKRA_JIT_ARCH)
     set(TEAKRA_JIT_DEFAULT ON)
 else()
     set(TEAKRA_JIT_DEFAULT OFF)
 endif()
-option(TEAKRA_ENABLE_JIT "Build the x86-64 JIT (uses the xbyak::xbyak target, or finds xbyak)" ${TEAKRA_JIT_DEFAULT})
+option(TEAKRA_ENABLE_JIT "Build the JIT (x86-64 with xbyak::xbyak, arm64 with merry::oaknut; found if not targets)" ${TEAKRA_JIT_DEFAULT})
 
 # Set hard requirements for C++
 set(CMAKE_CXX_STANDARD 20)
@@ -94,8 +102,16 @@ endif()
 
 # External libraries
 add_subdirectory(externals)
-if (TEAKRA_ENABLE_JIT AND NOT TARGET xbyak::xbyak)
-    find_package(xbyak REQUIRED)
+if (TEAKRA_ENABLE_JIT AND TEAKRA_JIT_ARCH STREQUAL "arm64")
+    if (NOT TARGET merry::oaknut)
+        find_package(oaknut REQUIRED)
+    endif()
+    set(TEAKRA_JIT_ASSEMBLER merry::oaknut)
+elseif (TEAKRA_ENABLE_JIT)
+    if (NOT TARGET xbyak::xbyak)
+        find_package(xbyak REQUIRED)
+    endif()
+    set(TEAKRA_JIT_ASSEMBLER xbyak::xbyak)
 endif()
 
 # Teakra project files

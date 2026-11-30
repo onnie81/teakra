@@ -4,6 +4,10 @@
 
 #pragma once
 
+#if defined(__aarch64__) || defined(_M_ARM64)
+#include "xbyak_a64_abi.h"
+#else
+
 #include <bitset>
 #include <initializer_list>
 #include <xbyak/xbyak.h>
@@ -267,3 +271,4 @@ inline void CallFarFunction(Xbyak::CodeGenerator& code, const T f) {
 }
 
 } // namespace Teakra
+#endif

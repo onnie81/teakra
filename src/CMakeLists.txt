@@ -46,10 +46,12 @@ if (TEAKRA_ENABLE_JIT)
         jit_x64.cpp
         jit_x64.h
         swap.h
+        xbyak_a64.h
+        xbyak_a64_abi.h
         xbyak_abi.h
     )
     target_compile_definitions(teakra PRIVATE TEAKRA_ENABLE_JIT)
-    target_link_libraries(teakra PRIVATE $<BUILD_INTERFACE:xbyak::xbyak>)
+    target_link_libraries(teakra PRIVATE $<BUILD_INTERFACE:${TEAKRA_JIT_ASSEMBLER}>)
 endif()
 
 create_target_directory_groups(teakra)

@@ -2,7 +2,12 @@
 #include "processor.h"
 #include "register.h"
 #ifdef TEAKRA_ENABLE_JIT
+#if !defined(__aarch64__) && !defined(_M_ARM64)
 #include <xbyak/xbyak_util.h>
+#endif
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
 #include "jit_x64.h"
 #endif
 
@@ -90,7 +95,14 @@ const Teakra::RegisterState& Processor::GetRegisterState() const {
 }
 
 bool Processor::IsJitSupported() {
-#ifdef TEAKRA_ENABLE_JIT
+#if defined(TEAKRA_ENABLE_JIT) && defined(TEAKRA_JIT_A64)
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+    // Code memory there cannot be written and executed.
+    return false;
+#else
+    return true;
+#endif
+#elif defined(TEAKRA_ENABLE_JIT)
     static const bool supported = [] {
         const Xbyak::util::Cpu cpu;
         return cpu.has(Xbyak::util::Cpu::tBMI2) && cpu.has(Xbyak::util::Cpu::tLZCNT);

@@ -10,7 +10,7 @@ target_include_directories(test_verifier PRIVATE ../../include/teakra/impl/)
 target_compile_options(test_verifier PRIVATE ${TEAKRA_CXX_FLAGS})
 if (TEAKRA_ENABLE_JIT)
     target_compile_definitions(test_verifier PRIVATE TEAKRA_ENABLE_JIT)
-    target_link_libraries(test_verifier PRIVATE xbyak::xbyak)
+    target_link_libraries(test_verifier PRIVATE ${TEAKRA_JIT_ASSEMBLER})
 endif()
 
 

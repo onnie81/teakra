@@ -17,7 +17,11 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
+#if defined(__aarch64__) || defined(_M_ARM64)
+#include "xbyak_a64.h"
+#else
 #include <xbyak/xbyak.h>
+#endif
 #include "bit.h"
 #include "core_timing.h"
 #include "cycles.h"
@@ -405,7 +409,13 @@ public:
         auto& [key, blk] = vec.emplace_back();
         key = blk_key;
         current_blk = &blk;
+#ifdef TEAKRA_JIT_A64
+        c.BeginWrite();
+#endif
         CompileBlock(blk);
+#ifdef TEAKRA_JIT_A64
+        c.ready();
+#endif
     }
 
     void DoInterruptsAndTick() {
@@ -561,6 +571,11 @@ public:
             } catch (const Xbyak::Error&) {
                 unimplemented = true;
             }
+#ifdef TEAKRA_JIT_A64
+            catch (const oaknut::OaknutException&) {
+                unimplemented = true;
+            }
+#endif
 
             if (unimplemented) {
                 c.setSize(code_pos);
@@ -629,6 +644,11 @@ public:
             } catch (const Xbyak::Error&) {
                 unimplemented = true;
             }
+#ifdef TEAKRA_JIT_A64
+            catch (const oaknut::OaknutException&) {
+                unimplemented = true;
+            }
+#endif
             light_flags = false;
             const bool ok = light_ok && !unimplemented && blk_key == entry_key;
             blk_key = key_backup;
